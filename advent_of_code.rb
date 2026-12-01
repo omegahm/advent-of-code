@@ -48,7 +48,7 @@ def print_result(part, result)
   puts "┏#{"━" * [size + 2, 37].max}┓"
   puts "┃ Part #{part} #{" " * [size - 7, 28].max} ┃"
   puts "┣#{"━" * [size + 2, 37].max}┫"
-  puts "┃ Result: #{result.to_s.rjust(27)} ┃"
+  puts "┃ Result: \e[1m#{result.to_s.rjust(27)}\e[0m ┃"
   puts "┃ Time: #{took.rjust(28)}s ┃"
   puts "┗#{"━" * [size + 2, 37].max}┛"
 end
