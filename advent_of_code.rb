@@ -11,9 +11,36 @@ fail "Place session COOKIE in .env file" if ENV.fetch("COOKIE", "").empty?
 # is being required.
 year = File.basename(Dir.getwd)
 day = $0.sub(/\.rb\z/, "")
-puts "╭#{"─" * 37}╮"
-puts "│ Advent of Code - Year #{year} - Day #{day} │"
-puts "╰#{"─" * 37}╯"
+
+RED = "\e[31m"
+WHITE = "\e[97m"
+GREEN = "\e[32m"
+GOLD = "\e[33m"
+BOLD = "\e[1m"
+DIM = "\e[2m"
+RESET = "\e[0m"
+
+def display_width(str)
+  str.gsub(/\e\[[\d;]*m/, "").each_char.sum { |c| c.match?(/[\u{1F300}-\u{1FAFF}\u{2B50}\u{274C}]/) ? 2 : 1 }
+end
+
+def border(str) = "#{GREEN}#{str}#{RESET}"
+
+def snowfall(width)
+  Array.new(width) { rand < 0.2 ? %w[* · ˚ +].sample : " " }.join.then { |s| "#{DIM}#{WHITE}#{s}#{RESET}" }
+end
+
+def christmas_box(content, title: nil, inner: display_width(content) + 2)
+  pad = inner - 2 - display_width(content)
+  label = title ? " #{GOLD}#{BOLD}#{title}#{RESET} " : ""
+  rest = inner - display_width(label) - (title ? 1 : 0)
+  puts border(title ? "╭─" : "╭") + label + border("#{"─" * rest}╮")
+  puts "#{border("│")} #{content}#{" " * pad} #{border("│")}"
+  puts border("╰#{"─" * inner}╯")
+end
+
+puts snowfall(39)
+christmas_box("🎄 #{GREEN}#{BOLD}Advent of Code #{year}#{RESET} · #{RED}#{BOLD}Day #{day}#{RESET} 🎄", inner: 37)
 
 # Create the input directory if it doesn't exist
 input_directory = File.join(Dir.getwd, "input")
@@ -59,20 +86,16 @@ def print_result(part, result)
   expected = @answers[part.to_s]
   wrong = !expected.nil? && result.to_s != expected
 
-  left = "\e[1m#{result}\e[0m"
-  left_width = result.to_s.size
+  left = "#{GREEN}#{BOLD}#{result}#{RESET}"
   if wrong
-    left += "  \e[31m❌ #{expected}\e[0m"
-    left_width += expected.size + 5
+    left += "  #{RED}❌ #{expected}#{RESET}"
+  elsif !expected.nil?
+    left += " ⭐"
   end
-  right = "⏱  #{took}"
-  gap = [35 - left_width - right.size, 2].max
-  inner = left_width + gap + right.size + 2
-  title = "─ Part #{part} "
+  right = "#{DIM}⏱  #{took}#{RESET}"
+  gap = [35 - display_width(left) - display_width(right), 2].max
 
-  puts "╭#{title}#{"─" * (inner - title.size)}╮"
-  puts "│ #{left}#{" " * gap}#{right} │"
-  puts "╰#{"─" * inner}╯"
+  christmas_box("#{left}#{" " * gap}#{right}", title: "🎁 Part #{part}")
 
   if expected.nil? && $stdin.tty?
     print "Save #{result} as correct answer for part #{part}? [y/N] "
