@@ -1,4 +1,5 @@
 require "dotenv"
+require "json"
 require "net/http"
 require "uri"
 
@@ -37,6 +38,8 @@ end
 
 # Load the input data
 @input = File.read(File.join(input_directory, "#{day}.txt"))
+@answers_path = File.join(input_directory, "#{day}-answers.json")
+@answers = File.exist?(@answers_path) ? JSON.parse(File.read(@answers_path)) : {}
 @time = [Time.now]
 
 # Show results
@@ -50,7 +53,22 @@ def print_result(part, result)
   puts "┣#{"━" * [size + 2, 37].max}┫"
   puts "┃ Result: \e[1m#{result.to_s.rjust(27)}\e[0m ┃"
   puts "┃ Time: #{took.rjust(28)}s ┃"
+
+  expected = @answers[part.to_s]
+  if !expected.nil? && result.to_s != expected
+    puts "┃ #{"❌ Expected: #{expected}".ljust(34)} ┃"
+  end
+
   puts "┗#{"━" * [size + 2, 37].max}┛"
+
+  if expected.nil? && $stdin.tty?
+    print "Save #{result} as correct answer for part #{part}? [y/N] "
+    if $stdin.gets.to_s.strip.downcase == "y"
+      @answers[part.to_s] = result.to_s
+      File.write(@answers_path, "#{JSON.pretty_generate(@answers)}\n")
+    end
+    @time.unshift Time.now
+  end
 end
 
 def print_part1(result) = print_result(1, result)
