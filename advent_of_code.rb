@@ -11,9 +11,9 @@ fail "Place session COOKIE in .env file" if ENV.fetch("COOKIE", "").empty?
 # is being required.
 year = File.basename(Dir.getwd)
 day = $0.sub(/\.rb\z/, "")
-puts "┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓"
-puts "┃ Advent of Code - Year #{year} - Day #{day} ┃"
-puts "┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
+puts "╭#{"─" * 37}╮"
+puts "│ Advent of Code - Year #{year} - Day #{day} │"
+puts "╰#{"─" * 37}╯"
 
 # Create the input directory if it doesn't exist
 input_directory = File.join(Dir.getwd, "input")
@@ -43,23 +43,36 @@ end
 @time = [Time.now]
 
 # Show results
+def format_time(seconds)
+  if seconds < 0.001
+    format("%.1f µs", seconds * 1_000_000)
+  elsif seconds < 1
+    format("%.1f ms", seconds * 1_000)
+  else
+    format("%.2f s", seconds)
+  end
+end
+
 def print_result(part, result)
   @time.unshift Time.now
-  took = @time.first(2).reduce(:-).to_s
-  size = result.size
-
-  puts "┏#{"━" * [size + 2, 37].max}┓"
-  puts "┃ Part #{part} #{" " * [size - 7, 28].max} ┃"
-  puts "┣#{"━" * [size + 2, 37].max}┫"
-  puts "┃ Result: \e[1m#{result.to_s.rjust(27)}\e[0m ┃"
-  puts "┃ Time: #{took.rjust(28)}s ┃"
-
+  took = format_time(@time.first(2).reduce(:-))
   expected = @answers[part.to_s]
-  if !expected.nil? && result.to_s != expected
-    puts "┃ #{"❌ Expected: #{expected}".ljust(34)} ┃"
-  end
+  wrong = !expected.nil? && result.to_s != expected
 
-  puts "┗#{"━" * [size + 2, 37].max}┛"
+  left = "\e[1m#{result}\e[0m"
+  left_width = result.to_s.size
+  if wrong
+    left += "  \e[31m❌ #{expected}\e[0m"
+    left_width += expected.size + 5
+  end
+  right = "⏱  #{took}"
+  gap = [35 - left_width - right.size, 2].max
+  inner = left_width + gap + right.size + 2
+  title = "─ Part #{part} "
+
+  puts "╭#{title}#{"─" * (inner - title.size)}╮"
+  puts "│ #{left}#{" " * gap}#{right} │"
+  puts "╰#{"─" * inner}╯"
 
   if expected.nil? && $stdin.tty?
     print "Save #{result} as correct answer for part #{part}? [y/N] "
